@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Imagem de uma notícia com placeholder quando não existe ou falha.
 /// É decorativa para leitores de ecrã (o título já descreve a notícia).

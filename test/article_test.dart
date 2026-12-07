@@ -42,14 +42,26 @@ void main() {
   });
 
   test('NewsService devolve lista de artigos', () async {
-    final client = MockClient((request) async => http.Response(
-          jsonEncode({'totalArticles': 1, 'articles': [gnewsJson]}),
-          200,
-        ));
+    late Uri requested;
+    final client = MockClient((request) async {
+      requested = request.url;
+      return http.Response.bytes(
+        utf8.encode(jsonEncode({'totalArticles': 1, 'articles': [gnewsJson]})),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    });
     final service = NewsService(client: client, apiKey: 'test');
 
-    final articles = await service.fetchTopHeadlines(language: 'pt');
+    final articles = await service.fetchTopHeadlines(
+      category: 'sports',
+      language: 'pt',
+    );
     expect(articles, hasLength(1));
+    expect(articles.first.title, 'Título');
+    expect(requested.path, '/api/v4/top-headlines');
+    expect(requested.queryParameters['category'], 'sports');
+    expect(requested.queryParameters['lang'], 'pt');
   });
 
   test('NewsService converte erros HTTP em NewsException', () async {

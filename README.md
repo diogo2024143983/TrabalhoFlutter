@@ -4,18 +4,13 @@ Aplicação Flutter de notícias (Arquiteturas Móveis 2026/27), com a API REST 
 
 ## Configuração
 
-1. **Gerar a pasta Android** (só na primeira vez, na raiz do projeto):
-   ```
-   flutter create --platforms=android --project-name u_fetch .
-   flutter pub get
-   ```
-2. **Permissão de Internet:** em `android/app/src/main/AndroidManifest.xml`, antes de `<application`, adicionar:
-   ```xml
-   <uses-permission android:name="android.permission.INTERNET"/>
-   ```
-3. **Chave da API:** criar uma conta em https://gnews.io, copiar `env.example.json` para `env.json` e colar lá a chave.
+Requisitos: Flutter 3.50+ (Dart 3.14) e Android SDK. O projeto inclui apenas a plataforma Android
+(com a permissão `INTERNET` já configurada no `AndroidManifest.xml`).
+
+1. **Dependências:** `flutter pub get`
+2. **Chave da API:** criar uma conta em https://gnews.io, copiar `env.example.json` para `env.json` e colar lá a chave.
    O `env.json` está no `.gitignore`: a chave nunca fica no código-fonte.
-4. **Executar:**
+3. **Executar:**
    ```
    flutter run --dart-define-from-file=env.json
    ```

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Categoria temática. O [id] corresponde ao parâmetro `category` da GNews.
 /// O nome traduzido é obtido através de `AppStrings.categoryName(id)`.
