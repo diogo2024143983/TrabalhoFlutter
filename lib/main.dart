@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'screens/main_shell.dart';
+import 'services/service_locator.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await favoritesRepository.load();
+  } catch (error, stackTrace) {
+    debugPrint('Não foi possível carregar os favoritos: $error\n$stackTrace');
+  }
+
+  runApp(const UFetchApp());
+}
+
+class UFetchApp extends StatefulWidget {
+  const UFetchApp({super.key, this.initialLocale});
+
+  /// Idioma guardado pelo utilizador (null = idioma do dispositivo).
+  final Locale? initialLocale;
+
+  @override
+  State<UFetchApp> createState() => _UFetchAppState();
+}
+
+class _UFetchAppState extends State<UFetchApp> {
+  Locale? _locale;
+
+  @override
+  void initState() {
+    super.initState();
+    _locale = widget.initialLocale;
+  }
+
+  void _changeLocale(Locale? locale) => setState(() => _locale = locale);
+
+  @override
+  Widget build(BuildContext context) {
+    const seed = Color(0xFF1565C0);
+
+    return MaterialApp(
+      title: 'U-Fetch',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: seed),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+        ),
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: OutlineInputBorder(),
+        ),
+      ),
+      locale: _locale,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('pt'), Locale('en')],
+      // Idioma inicial: o do dispositivo, se for PT; caso contrário EN.
+      localeResolutionCallback: (locale, supportedLocales) =>
+          locale?.languageCode.toLowerCase() == 'pt'
+              ? const Locale('pt')
+              : const Locale('en'),
+      home: MainShell(onLocaleChanged: _changeLocale),
+    );
+  }
+}
