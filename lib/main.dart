@@ -15,7 +15,20 @@ Future<void> main() async {
     debugPrint('Não foi possível carregar os favoritos: $error\n$stackTrace');
   }
 
-  runApp(const UFetchApp());
+  try {
+    await categoriesRepository.load();
+  } catch (error, stackTrace) {
+    debugPrint('Não foi possível carregar as categorias: $error\n$stackTrace');
+  }
+
+  Locale? savedLocale;
+  try {
+    savedLocale = await localeService.load();
+  } catch (error, stackTrace) {
+    debugPrint('Não foi possível carregar o idioma: $error\n$stackTrace');
+  }
+
+  runApp(UFetchApp(initialLocale: savedLocale));
 }
 
 class UFetchApp extends StatefulWidget {
@@ -37,7 +50,12 @@ class _UFetchAppState extends State<UFetchApp> {
     _locale = widget.initialLocale;
   }
 
-  void _changeLocale(Locale? locale) => setState(() => _locale = locale);
+  void _changeLocale(Locale? locale) {
+    setState(() => _locale = locale);
+    localeService.setLocale(locale).catchError((Object error) {
+      debugPrint('Não foi possível guardar o idioma: $error');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

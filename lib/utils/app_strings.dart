@@ -99,6 +99,48 @@ class AppStrings {
   String get favoritesError => _isPt
       ? 'Não foi possível atualizar os favoritos.'
       : 'Could not update favorites.';
+  String get noFavorites => _isPt
+      ? 'Ainda não tens notícias guardadas nos favoritos.'
+      : 'You have no saved favorite articles yet.';
+  String get noFavoritesHint => _isPt
+      ? 'Abre uma notícia e toca no ícone de coração para a guardares aqui.'
+      : 'Open an article and tap the heart icon to save it here.';
+  String get clearAll => _isPt ? 'Limpar tudo' : 'Clear all';
+  String get clearFavoritesConfirm => _isPt
+      ? 'Remover todas as notícias dos favoritos?'
+      : 'Remove all articles from favorites?';
+  String get cancel => _isPt ? 'Cancelar' : 'Cancel';
+  String get confirm => _isPt ? 'Confirmar' : 'Confirm';
+  String get favoritesCleared =>
+      _isPt ? 'Favoritos limpos.' : 'Favorites cleared.';
+
+  // Configurações
+  String get appLanguage =>
+      _isPt ? 'Idioma da aplicação' : 'App language';
+  String get appLanguageSubtitle => _isPt
+      ? 'Define o idioma da interface e das notícias'
+      : 'Sets the interface and news language';
+  String get systemLanguage =>
+      _isPt ? 'Idioma do dispositivo' : 'Device language';
+  String get systemLanguageHint => _isPt
+      ? 'Segue as definições do telemóvel'
+      : 'Follows your device settings';
+  String get portuguese => _isPt ? 'Português' : 'Portuguese';
+  String get english => _isPt ? 'Inglês' : 'English';
+  String get dataAndStorage => _isPt ? 'Dados guardados' : 'Saved data';
+  String savedFavoritesCount(int count) => _isPt
+      ? (count == 1 ? '1 notícia guardada' : '$count notícias guardadas')
+      : (count == 1 ? '1 saved article' : '$count saved articles');
+  String savedCategoriesCount(int count) => _isPt
+      ? '$count categorias guardadas'
+      : '$count saved categories';
+  String get resetCategories =>
+      _isPt ? 'Repor categorias padrão' : 'Reset default categories';
+  String get categoriesReset =>
+      _isPt ? 'Categorias repostas.' : 'Categories reset to defaults.';
+  String get about => _isPt ? 'Sobre' : 'About';
+  String get newsSource => _isPt ? 'Fonte de notícias' : 'News source';
+  String get version => _isPt ? 'Versão' : 'Version';
 
   // Categorias
   String categoryName(String id) =>

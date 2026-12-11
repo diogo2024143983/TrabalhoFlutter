@@ -1,39 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/news_category.dart';
+import '../services/categories_repository.dart';
+import '../services/service_locator.dart';
 import '../utils/app_strings.dart';
 import 'category_news_screen.dart';
 
 class CategoriesScreen extends StatelessWidget {
-  const CategoriesScreen({super.key});
+  const CategoriesScreen({super.key, this.repository});
 
-  // TODO(colega): carregar a lista guardada (SharedPreferences/Firestore)
-  // em vez de usar apenas a lista local.
-  List<NewsCategory> get _categories => NewsCategory.defaults;
+  final CategoriesRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppStrings.of(context);
-    final categories = _categories;
+    final repo = repository ?? categoriesRepository;
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.categories)),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // Mais colunas quando há mais espaço (landscape).
-          final columns = (constraints.maxWidth / 180).floor().clamp(2, 5);
+      body: ListenableBuilder(
+        listenable: repo,
+        builder: (context, _) {
+          final categories = repo.categories;
 
-          return GridView.builder(
-            padding: const EdgeInsets.all(12),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.3,
-            ),
-            itemCount: categories.length,
-            itemBuilder: (context, index) =>
-                _CategoryTile(category: categories[index]),
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              // Mais colunas quando há mais espaço (landscape).
+              final columns = (constraints.maxWidth / 180).floor().clamp(2, 5);
+
+              return GridView.builder(
+                padding: const EdgeInsets.all(12),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.3,
+                ),
+                itemCount: categories.length,
+                itemBuilder: (context, index) =>
+                    _CategoryTile(category: categories[index]),
+              );
+            },
           );
         },
       ),
