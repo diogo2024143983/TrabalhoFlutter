@@ -171,9 +171,11 @@ class AppStrings {
   };
 
   // Erros
-  String errorMessage(Object error) => error is NewsException
-      ? newsError(error.type)
-      : (_isPt ? 'Ocorreu um erro inesperado.' : 'An unexpected error occurred.');
+  String get unexpectedError =>
+      _isPt ? 'Ocorreu um erro inesperado.' : 'An unexpected error occurred.';
+
+  String errorMessage(Object error) =>
+      error is NewsException ? newsError(error.type) : unexpectedError;
 
   String newsError(NewsErrorType type) => switch (type) {
         NewsErrorType.missingApiKey => _isPt

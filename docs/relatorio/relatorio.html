@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>U-Fetch — Relatório Técnico</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d1d1f; }
+  h1 { font-size: 22pt; margin: 0 0 4px; color: #0d47a1; }
+  h2 { font-size: 14pt; color: #0d47a1; border-bottom: 1.5px solid #90caf9; padding-bottom: 3px; margin: 22px 0 8px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 5px; page-break-after: avoid; }
+  p { margin: 5px 0 7px; text-align: justify; }
+  ul { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; background: #f1f4f8; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 9pt; background: #f1f4f8; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; page-break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.6pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #c5cfdb; padding: 4px 7px; text-align: left; vertical-align: top; }
+  th { background: #e3f2fd; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; }
+  .cover .inst { font-size: 12pt; color: #555; }
+  .cover h1 { font-size: 34pt; margin: 30px 0 6px; }
+  .cover .sub { font-size: 14pt; color: #333; }
+  .cover .meta { margin-top: 60px; font-size: 11.5pt; line-height: 1.8; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 3px 0; }
+  .note { background: #fff8e1; border-left: 4px solid #ffb300; padding: 6px 10px; margin: 8px 0; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="inst">Instituto Superior de Engenharia de Coimbra<br>Licenciatura em Engenharia Informática</div>
+  <h1>U-Fetch</h1>
+  <div class="sub">Relatório Técnico — Trabalho Prático de Flutter<br>Arquiteturas Móveis 2026/27</div>
+  <div class="meta">
+    Alunos: <b>2024143983</b> · <b>2024117439</b><br>
+    Data de entrega: 13 de dezembro de 2026
+  </div>
+</section>
+
+<section class="toc">
+  <h2>Índice</h2>
+  <ol>
+    <li>Descrição geral da aplicação</li>
+    <li>Arquitetura e organização do projeto</li>
+    <li>API utilizada e obtenção/processamento de dados</li>
+    <li>Persistência de dados</li>
+    <li>Integração com Firebase</li>
+    <li>Suporte multilingue</li>
+    <li>Funcionalidades implementadas</li>
+    <li>Interface: orientação, robustez e acessibilidade</li>
+    <li>Soluções técnicas e testes</li>
+    <li>Dificuldades encontradas</li>
+    <li>Limitações e oportunidades de melhoria</li>
+    <li>Instruções de configuração e execução</li>
+  </ol>
+</section>
+
+<h2>1. Descrição geral da aplicação</h2>
+<p>A <b>U-Fetch</b> é uma aplicação móvel desenvolvida em Flutter/Dart para consultar notícias de várias áreas temáticas. As notícias são obtidas em tempo real a partir da API REST <b>GNews</b>.</p>
+<p>A aplicação permite:</p>
+<ul>
+  <li>ver as notícias em destaque e as mais recentes;</li>
+  <li>navegar por categorias;</li>
+  <li>pesquisar por palavras-chave e filtrar por idioma;</li>
+  <li>consultar o detalhe de cada notícia e abrir a notícia original;</li>
+  <li>guardar notícias nos favoritos;</li>
+  <li>escolher o idioma da interface (Português ou Inglês).</li>
+</ul>
+<p>Os favoritos, a lista de categorias e a preferência de idioma ficam guardados no dispositivo e mantêm-se entre sessões.</p>
+<p>A aplicação foi pensada para Android. Funciona em <i>portrait</i> e em <i>landscape</i> e trata todas as falhas de comunicação sem terminar inesperadamente.</p>
+
+<h2>2. Arquitetura e organização do projeto</h2>
+<p>O código em <code>lib/</code> está dividido por responsabilidade, seguindo a estrutura apresentada nas aulas:</p>
+<table>
+  <tr><th>Pasta</th><th>Responsabilidade</th><th>Principais ficheiros</th></tr>
+  <tr><td><code>models/</code></td><td>Entidades da aplicação</td><td><code>article.dart</code>, <code>news_category.dart</code></td></tr>
+  <tr><td><code>services/</code></td><td>Comunicação com a API, persistência e instâncias partilhadas</td><td><code>news_service.dart</code>, <code>news_exception.dart</code>, <code>favorites_repository.dart</code>, <code>categories_repository.dart</code>, <code>locale_service.dart</code>, <code>service_locator.dart</code></td></tr>
+  <tr><td><code>screens/</code></td><td>Ecrãs da aplicação</td><td><code>main_shell.dart</code>, <code>home_screen.dart</code>, <code>categories_screen.dart</code>, <code>category_news_screen.dart</code>, <code>search_screen.dart</code>, <code>article_detail_screen.dart</code>, <code>favorites_screen.dart</code>, <code>settings_screen.dart</code></td></tr>
+  <tr><td><code>widgets/</code></td><td>Componentes reutilizáveis</td><td><code>article_card.dart</code>, <code>featured_article_card.dart</code>, <code>article_image.dart</code>, <code>article_list.dart</code>, <code>state_views.dart</code>, <code>news_search_field.dart</code></td></tr>
+  <tr><td><code>utils/</code></td><td>Textos PT/EN, configuração e formatação</td><td><code>app_strings.dart</code>, <code>api_config.dart</code>, <code>date_format.dart</code></td></tr>
+</table>
+
+<h3>2.1 Gestão de estado</h3>
+<p>Seguimos a abordagem das aulas: <code>StatefulWidget</code> com <code>setState</code>, e <code>FutureBuilder</code> para os pedidos assíncronos.</p>
+<ul>
+  <li>O <code>Future</code> de cada pedido é guardado no <code>State</code>, para que o pedido não se repita em cada <code>build</code>.</li>
+  <li>Para atualizar a lista, troca-se o <code>Future</code> dentro de <code>setState</code>.</li>
+</ul>
+<p>Alguns dados são partilhados por vários ecrãs: os favoritos, a lista de categorias e o idioma. As classes que os guardam são <code>ChangeNotifier</code> e os widgets que deles dependem usam <code>ListenableBuilder</code>. Assim, quando uma notícia é adicionada aos favoritos, o ícone do detalhe, o ecrã de Favoritos e o contador nas Configurações atualizam-se sozinhos, sem bibliotecas externas de gestão de estado.</p>
+
+<h3>2.2 Navegação</h3>
+<ul>
+  <li><code>MainShell</code> tem uma <code>BottomNavigationBar</code> com quatro separadores: Início, Categorias, Favoritos e Configurações.</li>
+  <li>Os separadores ficam dentro de um <code>IndexedStack</code>, por isso cada um mantém o seu estado (posição da lista, pesquisa) quando o utilizador muda de separador.</li>
+  <li>Os ecrãs secundários (notícias de uma categoria, pesquisa e detalhe) abrem com <code>Navigator.push</code>. Os dados passam pelo construtor do ecrã de destino, a forma recomendada nas aulas porque o compilador verifica os tipos.</li>
+  <li>A Home tem ainda atalhos para as Categorias e os Favoritos.</li>
+</ul>
+
+<h3>2.3 Separação de responsabilidades</h3>
+<p>Os ecrãs nunca fazem pedidos HTTP nem acedem diretamente ao armazenamento:</p>
+<ul>
+  <li>para obter notícias, chamam o <code>NewsService</code>, que devolve objetos <code>Article</code>;</li>
+  <li>para guardar dados, usam as interfaces <code>FavoritesRepository</code> e <code>CategoriesRepository</code>.</li>
+</ul>
+<p>As implementações concretas são criadas num único sítio, <code>service_locator.dart</code>. Os ecrãs de Favoritos, Categorias e Configurações aceitam também uma implementação passada pelo construtor, o que permite testá-los com dados controlados.</p>
+
+<h2>3. API utilizada e obtenção/processamento de dados</h2>
+<h3>3.1 API GNews v4</h3>
+<table>
+  <tr><th>Endpoint</th><th>Utilização</th></tr>
+  <tr><td><code>GET /api/v4/top-headlines?category=&amp;lang=&amp;q=&amp;max=</code></td><td>Home e notícias de cada categoria, opcionalmente filtradas por palavra-chave.</td></tr>
+  <tr><td><code>GET /api/v4/search?q=&amp;lang=&amp;sortby=publishedAt&amp;max=</code></td><td>Pesquisa por palavras-chave, das mais recentes para as mais antigas.</td></tr>
+</table>
+<p>As categorias da aplicação correspondem aos valores aceites pelo parâmetro <code>category</code>: Geral, Mundo, Nacional, Economia, Tecnologia, Cultura e Entretenimento, Desporto, Ciência e Saúde.</p>
+<p>O idioma dos pedidos acompanha o idioma da aplicação. Na pesquisa, o utilizador pode escolher outro idioma (PT, EN, ES, FR, DE, IT) ou "Todos".</p>
+
+<h3>3.2 Proteção da chave de acesso</h3>
+<p>A chave não está no código-fonte:</p>
+<ul>
+  <li>é lida com <code>String.fromEnvironment('GNEWS_API_KEY')</code>;</li>
+  <li>é passada na compilação com <code>--dart-define-from-file=env.json</code>;</li>
+  <li>o <code>env.json</code> está no <code>.gitignore</code>. No repositório só existe o modelo <code>env.example.json</code>.</li>
+</ul>
+<p>Se a chave não estiver configurada, a aplicação mostra uma mensagem a explicar o problema em vez de falhar.</p>
+
+<h3>3.3 Pedido HTTP e conversão para objetos Dart</h3>
+<p>O <code>NewsService</code> usa o pacote <code>http</code>:</p>
+<ol>
+  <li>constrói o URL com <code>Uri.https</code>, para que os parâmetros fiquem corretamente codificados;</li>
+  <li>faz o pedido com um limite de tempo de 15 segundos;</li>
+  <li>converte a resposta de UTF-8 explicitamente, para os acentos aparecerem corretamente.</li>
+</ol>
+<p><code>Article.fromGNews</code> converte cada notícia do JSON e tolera campos que faltem ou venham nulos. Cada notícia fica com <code>id</code>, <code>title</code>, <code>description</code>, <code>content</code>, <code>url</code>, <code>image</code>, nome e URL da fonte, <code>author</code> (quando existe) e <code>publishedAt</code> (convertido para <code>DateTime</code>). Algumas regras:</p>
+<ul>
+  <li>se a API não devolver <code>id</code>, o URL da notícia passa a ser o identificador;</li>
+  <li>notícias sem título ou sem URL são descartadas;</li>
+  <li>a GNews corta o <code>content</code> e acrescenta a marca <code>"... [N chars]"</code>. A aplicação retira essa marca e, nesses casos, avisa no detalhe que o conteúdo integral está na fonte original, com um botão para abrir a notícia.</li>
+</ul>
+
+<h3>3.4 Tratamento de erros</h3>
+<p>Qualquer falha é convertida numa <code>NewsException</code> com um tipo. O ecrã mostra uma mensagem traduzida, com um ícone adequado e um botão "Tentar novamente".</p>
+<table>
+  <tr><th>Situação</th><th>Tipo</th></tr>
+  <tr><td>Chave não configurada</td><td><code>missingApiKey</code></td></tr>
+  <tr><td>Sem Internet (<code>SocketException</code>/<code>ClientException</code>)</td><td><code>noConnection</code></td></tr>
+  <tr><td>Tempo de resposta excedido</td><td><code>timeout</code></td></tr>
+  <tr><td>HTTP 400 (pesquisa inválida)</td><td><code>badRequest</code></td></tr>
+  <tr><td>HTTP 401/403 (chave inválida)</td><td><code>unauthorized</code></td></tr>
+  <tr><td>HTTP 429 (limite diário atingido)</td><td><code>rateLimited</code></td></tr>
+  <tr><td>HTTP 5xx</td><td><code>server</code></td></tr>
+  <tr><td>JSON malformado ou estrutura inesperada</td><td><code>invalidResponse</code></td></tr>
+</table>
+<p>Uma lista vazia não é tratada como erro: aparece a mensagem "Não foram encontradas notícias…".</p>
+
+<h3>3.5 Gestão dos limites da API</h3>
+<p>O plano gratuito da GNews permite 100 pedidos por dia e no máximo 10 notícias por pedido. Para poupar pedidos:</p>
+<ul>
+  <li>a Home usa um único pedido: as 4 primeiras notícias ficam em destaque e as restantes aparecem, ordenadas por data, como recentes;</li>
+  <li>só se faz um novo pedido quando o utilizador atualiza a lista, pesquisa ou muda de idioma.</li>
+</ul>
+
+<h2>4. Persistência de dados</h2>
+<p>Usamos o pacote <code>shared_preferences</code> para guardar três conjuntos de dados, todos carregados em <code>main()</code> antes do <code>runApp</code>.</p>
+<p><b>Favoritos</b> (<code>PrefsFavoritesRepository</code>, chave <code>ufetch_favorites_v1</code>):</p>
+<ul>
+  <li>a lista de notícias é guardada em JSON através de <code>Article.toJson()</code>/<code>fromJson()</code>;</li>
+  <li>são guardados todos os campos de texto, por isso um favorito pode ser consultado mesmo que já não exista na API ou sem ligação à Internet;</li>
+  <li>se a gravação falhar, a lista em memória volta ao estado anterior;</li>
+  <li>entradas corrompidas são ignoradas ao carregar.</li>
+</ul>
+<p><b>Categorias</b> (<code>PrefsCategoriesRepository</code>, chave <code>ufetch_categories_v1</code>):</p>
+<ul>
+  <li>no primeiro arranque grava-se a lista por omissão;</li>
+  <li>a lista pode ser reposta a partir das Configurações.</li>
+</ul>
+<p><b>Idioma</b> (<code>LocaleService</code>, chave <code>ufetch_locale_v1</code>):</p>
+<ul>
+  <li>guarda <code>pt</code> ou <code>en</code>;</li>
+  <li>a chave é removida quando o utilizador escolhe seguir o idioma do dispositivo.</li>
+</ul>
+
+<h2>5. Integração com Firebase</h2>
+<p>O enunciado permite usar SharedPreferences, Firebase ou Supabase. Optámos por <b>não usar Firebase</b> e guardar tudo com <code>shared_preferences</code>, pelas seguintes razões:</p>
+<ul>
+  <li>os dados a guardar (favoritos, categorias e idioma) pertencem a um único utilizador e a um único dispositivo;</li>
+  <li>não existe autenticação, por isso não há forma de associar os dados a uma conta;</li>
+  <li>a solução local funciona sem Internet, o que é útil para os favoritos.</li>
+</ul>
+<p>Mudar para Firestore seria simples: basta criar uma nova implementação de <code>FavoritesRepository</code> e <code>CategoriesRepository</code> e trocá-la em <code>service_locator.dart</code>, sem alterar os ecrãs. Como não usamos Firebase, a entrega não inclui ficheiros de configuração do Firebase.</p>
+
+<h2>6. Suporte multilingue</h2>
+<ul>
+  <li><b>Idiomas suportados:</b> <code>Locale('pt')</code> e <code>Locale('en')</code>, com os <i>delegates</i> de localização Material, Widgets e Cupertino.</li>
+  <li><b>Idioma inicial:</b> se não houver preferência guardada, o <code>localeResolutionCallback</code> escolhe Português quando o dispositivo está em <code>pt</code> e Inglês nos restantes casos.</li>
+  <li><b>Alteração manual:</b> nas Configurações, o utilizador escolhe "Idioma do dispositivo", "Português" ou "Inglês". A escolha é guardada logo e o <code>MaterialApp</code> é reconstruído com o novo <code>Locale</code>. Os ecrãs de notícias detetam a mudança em <code>didChangeDependencies</code> e voltam a pedir as notícias no novo idioma.</li>
+  <li><b>Textos centralizados:</b> todos os textos (interface, nomes das categorias, mensagens de erro, confirmações) estão na classe <code>AppStrings</code>, com o mesmo padrão usado nas aulas.</li>
+</ul>
+
+<h2>7. Funcionalidades implementadas</h2>
+<table>
+  <tr><th>Requisito</th><th>Implementação</th></tr>
+  <tr><td>Ecrã inicial</td><td>Nome U-Fetch, elemento gráfico e frase de apresentação; carrossel "Em destaque" e lista "Recentes" com imagem, título, resumo, fonte e data; atalhos para Categorias e Favoritos; pesquisa na barra superior.</td></tr>
+  <tr><td>Categorias</td><td>Grelha de 9 categorias com ícone, guardada localmente; cada uma abre a respetiva lista de notícias.</td></tr>
+  <tr><td>Lista de notícias</td><td>Imagem, título, resumo e data; "puxar para atualizar"; pesquisa por palavras-chave dentro da categoria.</td></tr>
+  <tr><td>Detalhe</td><td>Título, imagem, resumo, conteúdo, fonte, autor (quando existe) e data/hora; botão para abrir a notícia original (<code>url_launcher</code>); adicionar/remover dos favoritos; aviso quando o conteúdo é parcial.</td></tr>
+  <tr><td>Favoritos</td><td>Lista guardada entre sessões, com remoção individual e "Limpar tudo" com confirmação; abre o detalhe mesmo sem ligação.</td></tr>
+  <tr><td>Pesquisa e filtros</td><td>Pesquisa global com filtro de idioma; mensagem quando não há resultados.</td></tr>
+  <tr><td>Configurações e idioma</td><td>Escolha do idioma (dispositivo, PT, EN), dados guardados (número de favoritos e de categorias, limpar e repor) e secção "Sobre".</td></tr>
+  <tr><td>Navegação</td><td><code>BottomNavigationBar</code> + <code>Navigator</code>.</td></tr>
+</table>
+
+<h2>8. Interface: orientação, robustez e acessibilidade</h2>
+<h3>8.1 Portrait e Landscape</h3>
+<ul>
+  <li>As listas de notícias e de favoritos usam uma coluna em <i>portrait</i> e passam a uma grelha de 2 colunas a partir de 700 px de largura.</li>
+  <li>A grelha de categorias calcula o número de colunas (2 a 5) a partir da largura disponível, com <code>LayoutBuilder</code>.</li>
+  <li>O detalhe usa <code>OrientationBuilder</code>: em <i>landscape</i>, a imagem fica à esquerda e o texto, com scroll, à direita.</li>
+  <li>O carrossel de destaques ajusta a largura e a altura dos cartões à orientação.</li>
+  <li>As Configurações têm largura máxima de 700 px, para se manterem legíveis em ecrãs largos.</li>
+</ul>
+<h3>8.2 Robustez</h3>
+<ul>
+  <li>Todos os pedidos e todas as operações de persistência estão protegidos com <code>try/catch</code>.</li>
+  <li>Cada ecrã de notícias tem estados de carregamento, erro (com "Tentar novamente") e lista vazia.</li>
+  <li>Se uma imagem falhar ou não existir, aparece um placeholder.</li>
+  <li>Se um link não puder ser aberto, a aplicação mostra uma mensagem em <code>SnackBar</code>.</li>
+  <li>Falhas ao carregar os dados guardados no arranque não impedem a aplicação de iniciar.</li>
+</ul>
+<h3>8.3 Acessibilidade</h3>
+<ul>
+  <li>Cada cartão de notícia é lido pelo leitor de ecrã como um único botão com título, resumo, fonte e data (<code>Semantics</code>).</li>
+  <li>As imagens e os ícones decorativos são ignorados pelo leitor de ecrã.</li>
+  <li>Os títulos de secção estão marcados como cabeçalhos.</li>
+  <li>As opções de idioma estão marcadas como um grupo de escolha única.</li>
+  <li>Todos os botões só com ícone têm <code>tooltip</code>.</li>
+  <li>A altura das grelhas acompanha o tamanho de letra escolhido no sistema.</li>
+  <li>Há tema claro e escuro (Material 3).</li>
+</ul>
+
+<h2>9. Soluções técnicas e testes</h2>
+<ul>
+  <li><b>Dependências:</b> <code>http</code>, <code>url_launcher</code>, <code>shared_preferences</code>, <code>flutter_localizations</code>, <code>material_ui</code> e <code>cupertino_ui</code>. No Flutter 3.50, o import <code>package:flutter/material.dart</code> está obsoleto e foi substituído por <code>package:material_ui</code>, o mesmo usado nos slides das aulas.</li>
+  <li><b>Interfaces para dados partilhados:</b> repositórios abstratos (<code>ChangeNotifier</code>) com implementação em SharedPreferences e outra em memória para os testes.</li>
+  <li><b>Injeção de dependências:</b> o <code>NewsService</code> recebe o <code>http.Client</code> e a chave pelo construtor, o que permite testá-lo com um <code>MockClient</code>.</li>
+</ul>
+<p><b>Testes automatizados</b> (13 testes, todos a passar com <code>flutter test</code>):</p>
+<table>
+  <tr><th>Ficheiro</th><th>O que verifica</th></tr>
+  <tr><td><code>article_test.dart</code></td><td>Conversão do JSON da GNews; <code>toJson</code>/<code>fromJson</code>; parâmetros do pedido HTTP; erro HTTP 429; falta de chave.</td></tr>
+  <tr><td><code>favorites_test.dart</code></td><td>Favoritos guardados entre instâncias; sem duplicados; remoção e limpeza; JSON corrompido; interação no ecrã de Favoritos.</td></tr>
+  <tr><td><code>categories_and_settings_test.dart</code></td><td>Categorias guardadas; idioma guardado; troca de idioma na interface.</td></tr>
+  <tr><td><code>widget_test.dart</code></td><td>Arranque da aplicação.</td></tr>
+</table>
+<p>A análise estática (<code>flutter analyze</code>) não encontra problemas.</p>
+
+<h2>10. Dificuldades encontradas</h2>
+<ul>
+  <li><b>Ambiente:</b> instalar e configurar o Flutter SDK, os Android <i>command-line tools</i>, o NDK, as licenças e a depuração sem fios num dispositivo físico.</li>
+  <li><b>Atualização do Flutter:</b> na versão 3.50, <code>package:flutter/material.dart</code> passou a obsoleto, o que obrigou a mudar todos os imports para <code>material_ui</code>/<code>cupertino_ui</code>.</li>
+  <li><b>Limites da API:</b> o plano gratuito da GNews tem poucos pedidos por dia e devolve o conteúdo cortado. Isto levou a poupar pedidos (um único pedido na Home) e a tratar o conteúdo parcial.</li>
+  <li><b>Caracteres especiais:</b> foi necessário converter a resposta de UTF-8 explicitamente para os acentos aparecerem corretamente.</li>
+  <li><b>Robustez dos dados guardados:</b> garantir que um JSON inválido no armazenamento nunca impede a aplicação de arrancar.</li>
+</ul>
+
+<h2>11. Limitações e oportunidades de melhoria</h2>
+<p><b>Limitações</b></p>
+<ul>
+  <li>O plano gratuito da GNews não fornece o conteúdo integral nem o autor, devolve no máximo 10 notícias por pedido e permite 100 pedidos por dia.</li>
+  <li>Os dados guardados ficam só no dispositivo e não sincronizam entre equipamentos.</li>
+  <li>As imagens dos favoritos não são guardadas, por isso sem rede aparece o placeholder.</li>
+  <li>Não existe interface para adicionar ou reordenar categorias.</li>
+</ul>
+<p><b>Melhorias possíveis</b></p>
+<ul>
+  <li>Guardar a última resposta da API em cache, para mostrar notícias quando não há rede.</li>
+  <li>Paginação ("carregar mais") num plano pago da API.</li>
+  <li>Sincronizar os favoritos na cloud com Firebase Firestore e autenticação.</li>
+  <li>Guardar as imagens localmente, para os favoritos funcionarem totalmente sem rede.</li>
+  <li>Personalizar as categorias (escolher e reordenar).</li>
+  <li>Passar as traduções para ficheiros <code>.arb</code> (<code>flutter gen-l10n</code>), se forem acrescentados mais idiomas.</li>
+</ul>
+
+<h2>12. Instruções de configuração e execução</h2>
+<ol>
+  <li>Requisitos: Flutter 3.50 ou superior (Dart 3.14) e Android SDK.</li>
+  <li>Instalar as dependências: <code>flutter pub get</code>.</li>
+  <li>Configurar a chave da GNews: copiar <code>env.example.json</code> para <code>env.json</code> e colar a chave obtida em <a href="https://gnews.io">gnews.io</a>.</li>
+  <li>Executar: <code>flutter run --dart-define-from-file=env.json</code>. No Android Studio, este argumento vai em <i>Run → Edit Configurations → Additional run args</i>.</li>
+  <li>Correr os testes: <code>flutter test</code>.</li>
+</ol>
+
+</body>
+</html>

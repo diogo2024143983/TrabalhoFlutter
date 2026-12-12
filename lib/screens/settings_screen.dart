@@ -64,10 +64,15 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _resetCategories(BuildContext context) async {
     final strings = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    await _catRepo.resetToDefaults();
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(strings.categoriesReset)));
+    try {
+      await _catRepo.resetToDefaults();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(strings.categoriesReset)));
+    } catch (error) {
+      debugPrint('Erro ao repor categorias: $error');
+      messenger.showSnackBar(SnackBar(content: Text(strings.unexpectedError)));
+    }
   }
 
   @override
