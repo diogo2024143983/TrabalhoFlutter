@@ -63,7 +63,9 @@ class _SearchScreenState extends State<SearchScreen> {
   Future<void> _refresh() async {
     if (_query.isEmpty) return;
     final future = _loadResults();
-    setState(() => _resultsFuture = future);
+    setState(() {
+      _resultsFuture = future;
+    });
     try {
       await future;
     } catch (_) {

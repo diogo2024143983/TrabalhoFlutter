@@ -64,6 +64,20 @@ void main() {
     expect(requested.queryParameters['lang'], 'pt');
   });
 
+  test('NewsService remove notícias repetidas', () async {
+    final duplicate = {...gnewsJson, 'id': 'outro-id'};
+    final client = MockClient((request) async => http.Response.bytes(
+          utf8.encode(jsonEncode({
+            'articles': [gnewsJson, duplicate],
+          })),
+          200,
+        ));
+    final service = NewsService(client: client, apiKey: 'test');
+
+    final articles = await service.fetchTopHeadlines();
+    expect(articles, hasLength(1));
+  });
+
   test('NewsService converte erros HTTP em NewsException', () async {
     final client = MockClient((request) async => http.Response('', 429));
     final service = NewsService(client: client, apiKey: 'test');

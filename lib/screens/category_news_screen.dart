@@ -57,7 +57,9 @@ class _CategoryNewsScreenState extends State<CategoryNewsScreen> {
 
   Future<void> _refresh() async {
     final future = _loadNews();
-    setState(() => _newsFuture = future);
+    setState(() {
+      _newsFuture = future;
+    });
     try {
       await future;
     } catch (_) {

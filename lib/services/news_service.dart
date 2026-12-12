@@ -85,10 +85,14 @@ class NewsService {
         throw const NewsException(NewsErrorType.invalidResponse);
       }
 
+      // A API pode devolver a mesma notícia mais do que uma vez
+      // (por exemplo, republicada por outra fonte): mantém só a primeira.
+      final seen = <String>{};
       return (decoded['articles'] as List)
           .whereType<Map<String, dynamic>>()
           .map(Article.fromGNews)
           .where((a) => a.title.isNotEmpty && a.url.isNotEmpty)
+          .where((a) => seen.add(a.url) & seen.add(_titleKey(a.title)))
           .toList(growable: false);
     } on FormatException catch (e) {
       throw NewsException(NewsErrorType.invalidResponse, e.message);
@@ -96,6 +100,9 @@ class NewsService {
       throw NewsException(NewsErrorType.invalidResponse, '$e');
     }
   }
+
+  static String _titleKey(String title) =>
+      'title:${title.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim()}';
 
   void _checkStatus(http.Response response) {
     final code = response.statusCode;

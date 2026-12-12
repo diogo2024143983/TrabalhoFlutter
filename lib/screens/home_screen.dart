@@ -42,7 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _refresh() async {
     final future = _loadNews();
-    setState(() => _newsFuture = future);
+    setState(() {
+      _newsFuture = future;
+    });
     try {
       await future;
     } catch (_) {
@@ -134,72 +136,84 @@ class _HomeHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
+    final titleRow = Row(
+      children: [
+        ExcludeSemantics(
+          child: CircleAvatar(
+            radius: 26,
+            backgroundColor: scheme.primary,
+            child:
+                Icon(Icons.newspaper_rounded, size: 30, color: scheme.onPrimary),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  strings.appName,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              Text(
+                strings.appTagline,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onPrimaryContainer),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final shortcuts = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        ActionChip(
+          avatar: const Icon(Icons.category_outlined),
+          label: Text(strings.categories),
+          onPressed: () => onOpenTab(AppTab.categories),
+        ),
+        ActionChip(
+          avatar: const Icon(Icons.favorite_border),
+          label: Text(strings.favorites),
+          onPressed: () => onOpenTab(AppTab.favorites),
+        ),
+      ],
+    );
+
+    // Em landscape/ecrãs largos, os atalhos ficam na mesma linha do título
+    // para deixar mais espaço vertical às notícias.
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isWide ? 12 : 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: LinearGradient(
           colors: [scheme.primaryContainer, scheme.tertiaryContainer],
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ExcludeSemantics(
-                child: CircleAvatar(
-                  radius: 26,
-                  backgroundColor: scheme.primary,
-                  child: Icon(Icons.newspaper_rounded,
-                      size: 30, color: scheme.onPrimary),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        strings.appName,
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: scheme.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      strings.appTagline,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: scheme.onPrimaryContainer),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ActionChip(
-                avatar: const Icon(Icons.category_outlined),
-                label: Text(strings.categories),
-                onPressed: () => onOpenTab(AppTab.categories),
-              ),
-              ActionChip(
-                avatar: const Icon(Icons.favorite_border),
-                label: Text(strings.favorites),
-                onPressed: () => onOpenTab(AppTab.favorites),
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: isWide
+          ? Row(
+              children: [
+                Expanded(child: titleRow),
+                const SizedBox(width: 12),
+                shortcuts,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [titleRow, const SizedBox(height: 12), shortcuts],
+            ),
     );
   }
 }
